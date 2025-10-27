@@ -6,7 +6,6 @@ class Product extends Model {
       {
         name: DataTypes.STRING,
         price: DataTypes.FLOAT,
-        category: DataTypes.STRING,
         path: DataTypes.STRING,
         url:{
           type: Sequelize.VIRTUAL,
@@ -22,6 +21,15 @@ class Product extends Model {
         underscored:false, 
       }
     );
+    return this;
+    
+
+  }
+  static associate(models) {
+    this.belongsTo(models.Category, {
+       foreignKey: 'category_id',
+        as: 'category'
+       });
   }
 }
 

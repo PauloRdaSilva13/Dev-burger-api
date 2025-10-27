@@ -7,7 +7,7 @@ class productController {
     const schema = Yup.object({
       name: Yup.string().required(),
       price: Yup.number().required(),
-      category: Yup.string().required(),
+      category_id: Yup.number().required(),
     });
     try {
       schema.validateSync(request.body, { abortEarly: false});
@@ -16,7 +16,9 @@ class productController {
       return response.status(400).json({ error: err.errors });
     }
 
-const { name, price, category } = request.body;
+const { name, price, category_id
+
+ } = request.body;
 const filename = request.file ? request.file.filename : null;
 
 try {
@@ -25,14 +27,15 @@ try {
     name,
     price,
     priceType: typeof price,
-    category,
+    category_id
+    ,
     filename,
   });
 
   const newProduct = await Product.create({
     name,
     price: parseInt(price, 10),
-    category,
+    category_id,
     path: filename,
   });
 

@@ -14,7 +14,7 @@ class User extends Model {
         tableName: 'users',
       },
     );
-    return;
+    return this;
   }
 }
 export default User;
