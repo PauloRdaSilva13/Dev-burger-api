@@ -6,6 +6,7 @@ import multer from 'multer';
 import multerConfig from './config/multer.cjs';
 import authhMiddleware from './middlewares/auth.js';
 import CategoryController from './app/controllers/CategoryController.js';
+import adminMiddleware from './middlewares/admin.js';
 
 
 
@@ -15,11 +16,13 @@ const upload = multer(multerConfig)
 routes.post('/users', UserController.store);
 routes.post('/session', SessionController.store);
 
-routes.use( authhMiddleware);
-routes.post('/products', upload.single('file') ,ProductController.store);
+routes.use( adminMiddleware);
+routes.post('/products', adminMiddleware, upload.single('file') ,ProductController.store);
+
+routes.put('/products/:id', adminMiddleware, upload.single('file') ,ProductController.update);
 routes.get('/products', ProductController.index);
 
-routes.post('/categories',  CategoryController.store);
+routes.post('/categories', adminMiddleware, upload.single('file'), CategoryController.store);
 routes.get('/categories', CategoryController.index);
 
 

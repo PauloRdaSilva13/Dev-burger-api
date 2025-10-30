@@ -15,10 +15,12 @@ class CategoryController {
     }
 
 const { name } = request.body;
+const {filename} = request.file;
 
 const existingCategory = await Category.findOne({
    where: {
-     name 
+     name,
+     path: filename,
     } 
   });
 

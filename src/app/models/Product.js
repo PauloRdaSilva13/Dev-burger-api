@@ -7,6 +7,7 @@ class Product extends Model {
         name: DataTypes.STRING,
         price: DataTypes.FLOAT,
         path: DataTypes.STRING,
+        offer:DataTypes.BOOLEAN,
         url:{
           type: Sequelize.VIRTUAL,
           get(){
