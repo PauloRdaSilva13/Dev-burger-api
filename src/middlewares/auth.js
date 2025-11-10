@@ -1,32 +1,40 @@
 import jwt from 'jsonwebtoken';
 import authConfig from './../config/auth.js';
+import User from '../app/models/User.js'; // 👈 importante
 
-const authhMiddleware = (request, response, next) => {
-    const authToken = request.headers.authorization
+const authMiddleware = async (request, response, next) => {
+  const authToken = request.headers.authorization;
+  console.log('🟢 Header recebido:', authToken);
 
-    if (!authToken) {
-        return response.status(401).json({ error: 'Token not provided' });
+  if (!authToken) {
+    console.log('🚫 Nenhum token fornecido');
+    return response.status(401).json({ error: 'Token not provided' });
+  }
+
+  const token = authToken.split(' ')[1];
+  console.log('🔹 Token extraído:', token);
+
+  try {
+    // Verifica o token
+    const decoded = jwt.verify(token, authConfig.secret);
+    console.log('✅ Token decodificado:', decoded);
+
+    // Busca o usuário no banco para confirmar existência e admin
+    const user = await User.findByPk(decoded.id);
+    if (!user) {
+      console.log('🚫 Usuário não encontrado no banco');
+      return response.status(401).json({ error: 'User not found' });
     }
 
-    const token = authToken.split(' ')[1];
+    // Armazena os dados no request
+    request.userId = user.id;
+    request.userIsAdmin = user.admin; // 👈 ESSENCIAL pro adminMiddleware funcionar
 
-    try{
-         jwt.verify(token,authConfig.secret, (error, decoded) => {
-            if (error) {
-                throw Error();
-               
-            }
-
-            request.userId = decoded.id;
-            request.userIsAdmin = decoded.admin;
-        });
-    } catch (_error){
-        return response.status(401).json({ error: 'Token invalid' });
-    }
     return next();
+  } catch (error) {
+    console.log('❌ Erro ao verificar token:', error.message);
+    return response.status(401).json({ error: 'Token is invalid' });
+  }
 };
 
- 
-
-
-export default authhMiddleware;
+export default authMiddleware;

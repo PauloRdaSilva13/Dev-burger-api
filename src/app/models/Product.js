@@ -1,13 +1,13 @@
-import { Model, DataTypes, Sequelize } from 'sequelize';
+import Sequelize, { Model  } from 'sequelize';
 
 class Product extends Model {
   static init(sequelize) {
     super.init(
       {
-        name: DataTypes.STRING,
-        price: DataTypes.FLOAT,
-        path: DataTypes.STRING,
-        offer:DataTypes.BOOLEAN,
+        name: Sequelize.STRING,
+        price: Sequelize.FLOAT,
+        path: Sequelize.STRING,
+        offer:Sequelize.BOOLEAN,
         url:{
           type: Sequelize.VIRTUAL,
           get(){

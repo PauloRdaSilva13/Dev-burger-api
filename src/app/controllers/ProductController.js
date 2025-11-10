@@ -1,5 +1,5 @@
-/** biome-ignore-all lint/correctness/useParseIntRadix: <explanation> */
 /** biome-ignore-all assist/source/organizeImports: <explanation> */
+
 import * as Yup from 'yup';
 import Product from './../models/Product.js';
 import Category from './../models/Category.js';
@@ -51,6 +51,7 @@ try {
    async update (request, response) {
     const schema = Yup.object({
       name: Yup.string(),
+      price: Yup.number().required,
       category_id: Yup.number(),
       offer: Yup.boolean(),
     });
@@ -62,12 +63,12 @@ try {
     }
 
 const { name, price, category_id, offer} = request.body;
-const {id } = request.params;
+
 
 let path
 if (request.file) {
   const {filename}= request.file;
-  path= filename;
+  path = filename;
 }
 
 const filename = request.file ? request.file.filename : null;
@@ -106,11 +107,9 @@ try {
       attributes: ['id', 'name'],
     },
     } ,{
-      where:{
-        id,
-      }
+    
     });
-
+        console.log(_request.userId);
     
     return response.status(200).json(products);
   }

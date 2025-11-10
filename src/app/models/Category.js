@@ -1,11 +1,12 @@
-import { Model, DataTypes, Sequelize } from 'sequelize';
+/** biome-ignore-all assist/source/organizeImports: <explanation> */
+import Sequelize, { Model  } from 'sequelize';
 
 class Category extends Model {
   static init(sequelize) {
     super.init(
       {
-        name: DataTypes.STRING,
-        path: DataTypes.STRING,
+        name: Sequelize.STRING,
+        path: Sequelize.STRING,
            url:{
           type: Sequelize.VIRTUAL,
           get(){

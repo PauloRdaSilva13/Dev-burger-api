@@ -1,26 +1,25 @@
-/** biome-ignore-all lint/correctness/useParseIntRadix: <explanation> */
+
 import * as Yup from 'yup';
 import Category from '../models/Category.js';
 
 class CategoryController {
-  async store(request, response) {
-    const schema = Yup.object({
-      name: Yup.string().required(),
-    });
-    try {
-      schema.validateSync(request.body, { abortEarly: false});
-    } catch (err) {
-      console.log(err);
-      return response.status(400).json({ error: err.errors });
-    }
-
-const { name } = request.body;
-const {filename} = request.file;
+async store(request, response) {
+  const schema = Yup.object({
+    name: Yup.string().required(),
+  });
+  try {
+    schema.validateSync(request.body, { abortEarly: false});
+  } catch (err) {
+    console.log(err);
+    return response.status(400).json({ error: err.errors });
+  }
+  const { name } = request.body;
+  const filename = request.file ? request.file.filename : null; // 👈 evita erro
 
 const existingCategory = await Category.findOne({
    where: {
      name,
-     path: filename,
+   
     } 
   });
 
@@ -36,11 +35,65 @@ try {
 
   const newCategory = await Category.create({
     name,
+      path: filename,
   
   });
 
   console.log('✅ Produto criado:', newCategory);
   return response.status(201).json(newCategory);
+} catch (err) {
+  console.error(err);
+  return response.status(500).json({ error: 'Internal server error' });
+}
+  }
+  async update(request, response) {
+  const schema = Yup.object({
+    name: Yup.string(),
+  });
+  try {
+    schema.validateSync(request.body, { abortEarly: false});
+  } catch (err) {
+    console.log(err);
+    return response.status(400).json({ error: err.errors });
+  }
+  const { name } = request.body;
+  const {id } = request.params
+
+  let path
+  if (request.file) {
+     const {filename} = request.file ? request.file.filename : null; // 👈 evita erro
+    path = filename;
+  }
+ 
+
+const existingCategory = await Category.findOne({
+   where: {
+     name,
+   
+    } 
+  });
+
+  if (existingCategory) {
+    return response.status(400).json({ error: 'Category already exists' });
+  }
+try {
+  
+
+
+   await Category.update(
+    {
+    name, 
+      path,
+  },
+  {
+    where: {
+      id,
+    },
+  },
+);
+
+ 
+  return response.status(201).json();
 } catch (err) {
   console.error(err);
   return response.status(500).json({ error: 'Internal server error' });
